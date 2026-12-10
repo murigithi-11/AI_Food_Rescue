@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Food Rescue</title>
+<style>
+body {
+  font-family: Arial;
+  background: #f0fff4;
+  text-align: center;
+}
+h1 { color: green; }
+.card {
+  background: white;
+  padding: 25px;
+  margin: 30px;
+  border-radius: 15px;
+}
+input {
+  padding: 10px;
+  margin: 8px;
+  width: 80%;
+}
+button {
+  background: green;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 5px;
+}
+</style>
+</head>
+<body>
+
+<h1>AI FOOD RESCUE</h1>
+<p>Save Food, Save Life</p>
+
+<div class="card">
+<h2>Food Waste Management</h2>
+
+<input id="food" placeholder="Enter Food Name">
+<input id="quantity" type="number" placeholder="Enter Quantity">
+<input id="days" type="number" placeholder="Days Left">
+
+<br><br>
+<button onclick="predictFood()">Predict Food Waste</button>
+
+<h3 id="result"></h3>
+</div>
+
+<script>
+async function predictFood() {
+  const quantity = Number(document.getElementById("quantity").value);
+  const days = Number(document.getElementById("days").value);
+
+  if (!document.getElementById("food").value ||
+      !quantity || quantity < 0 ||
+      !Number.isInteger(days) || days < 0) {
+    document.getElementById("result").innerText =
+      "Please enter valid food details.";
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "https://5000-m-s-usc1b11-4t428iiafrec-b.us-central1.prod.r.colab.dev/predict",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({quantity: quantity, days: days})
+      }
+    );
+
+    const data = await response.json();
+    document.getElementById("result").innerText =
+      "AI Food Waste Risk: " + data.prediction;
+
+  } catch (error) {
+    document.getElementById("result").innerText =
+      "Connection error. Please check backend.";
+  }
+}
+</script>
+
+</body>
+</html>
